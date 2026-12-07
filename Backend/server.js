@@ -4,6 +4,7 @@ import { Server } from "socket.io"
 import { YSocketIO } from "y-socket.io/dist/server"
 import { dirname, join } from "path"
 import { fileURLToPath } from "url"
+import { isSameOrigin } from "./originPolicy.js"
 
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -16,11 +17,15 @@ app.use(express.static(publicDir))
 
 const httpServer = createServer(app)
 
+const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean))
 const io = new Server(httpServer, {
-    cors: {
-        origin: "*",
-        methods: [ "GET", "POST" ]
-    }
+    allowRequest: (req, callback) => {
+        const origin = req.headers.origin
+        if (!origin) return callback(null, true)
+        const sameOrigin = isSameOrigin(origin, req.headers.host)
+        callback(null, sameOrigin || allowedOrigins.has(origin))
+    },
+    cors: { origin: [...allowedOrigins], methods: ["GET", "POST"] }
 })
 
 
