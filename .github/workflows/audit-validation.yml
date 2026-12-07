@@ -10,4 +10,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test Backend/tests/originPolicy.test.js
       - run: docker build -f dockerfile -t collaborative-ide:ci .
