@@ -7,7 +7,7 @@ COPY ./Frontend /app
 
 WORKDIR /app
 
-RUN npm install
+RUN npm ci
 
 RUN npm run build
 
@@ -18,7 +18,7 @@ COPY ./Backend /app
 
 WORKDIR /app
 
-RUN npm install
+RUN npm ci
 
 COPY --from=frontend-builder /app/dist /app/public
 
